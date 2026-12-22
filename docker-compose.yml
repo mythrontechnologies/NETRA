@@ -1,0 +1,22 @@
+# Local, air-gap-friendly deployment. UNTESTED in the authoring environment (no Docker daemon); validate with `docker compose config` first.
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_USER: netra, POSTGRES_PASSWORD: "${NETRA_DB_PASSWORD:-netra-local-only}", POSTGRES_DB: netra }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U netra"], interval: 5s, retries: 10 }
+  ollama:
+    image: ollama/ollama:latest
+    volumes: [ollama:/root/.ollama]
+    # After first start:  docker compose exec ollama ollama pull qwen2.5:3b-instruct
+  netra:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    depends_on: { db: { condition: service_healthy } }
+    env_file: [.env]
+    environment:
+      NETRA_DATABASE_URL: "postgresql+psycopg2://netra:${NETRA_DB_PASSWORD:-netra-local-only}@db:5432/netra"
+      NETRA_EVIDENCE_DIR: /data/evidence
+      NETRA_LLM_BASE_URL: http://ollama:11434/v1
+    volumes: [evidence:/data/evidence]
+    ports: ["127.0.0.1:8000:8000"]
+volumes: { pgdata: {}, ollama: {}, evidence: {} }
