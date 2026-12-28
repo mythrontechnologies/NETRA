@@ -1,7 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { api } from "./api";
 import { useAuth } from "./auth";
+import ErrorBoundary from "./components/ErrorBoundary";
 import { AiModeBanner, Pill, Spinner, useLoad } from "./components/ui";
 import { useLang } from "./i18n";
 import Admin from "./pages/Admin";
@@ -34,11 +35,14 @@ const NAV: [string, string, string][] = [
 function Shell({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth();
   const { lang, setLang, t } = useLang();
+  const { pathname } = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => setMenuOpen(false), [pathname]);
   const ai = useLoad(() => api("/api/ai/status"), []);
-  const dash = useLoad(() => api("/api/dashboard"), [useLocation().pathname]);
+  const dash = useLoad(() => api("/api/dashboard"), [pathname]);
   return (
-    <div className="flex min-h-screen">
-      <aside className="w-56 shrink-0 bg-navy-900 text-slate-200" aria-label="Primary navigation">
+    <div className="flex min-h-screen flex-col md:flex-row">
+      <aside id="primary-nav" className={`${menuOpen ? "block" : "hidden"} w-full shrink-0 bg-navy-900 text-slate-200 md:block md:w-56`} aria-label="Primary navigation">
         <Link to="/" className="block border-b border-navy-700 px-4 py-3">
           <div className="text-xl font-bold tracking-widest text-white">NETRA</div>
           <div className="text-[11px] leading-tight text-slate-300">{t("tagline")}</div>
@@ -53,15 +57,18 @@ function Shell({ children }: { children: React.ReactNode }) {
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex flex-wrap items-center gap-3 border-b border-slate-200 bg-white px-4 py-2 text-sm">
+          <button className="btn-secondary md:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-controls="primary-nav">{t("menu")}</button>
           <AiModeBanner mode={ai.data?.mode} model={ai.data?.model} />
           {dash.data?.synthetic_only && <Pill tone="purple" title="All records in this database are fictional demonstration data">SYNTHETIC DATA ONLY</Pill>}
           <span className="ml-auto text-slate-600">{user?.display_name} · <Pill tone="blue">{user?.role}</Pill></span>
           <button className="btn-secondary" onClick={() => setLang(lang === "en" ? "ta" : "en")} aria-label="Switch language">{lang === "en" ? "தமிழ்" : "English"}</button>
           <button className="btn-secondary" onClick={logout}>{t("signout")}</button>
         </header>
-        <main className="min-w-0 flex-1 p-4">{children}</main>
+        <main className="min-w-0 flex-1 p-3 md:p-4">
+          <ErrorBoundary resetKey={pathname} title={t("crashed")} retry={t("retry")}>{children}</ErrorBoundary>
+        </main>
         <footer className="border-t border-slate-200 bg-white px-4 py-1.5 text-xs text-slate-500">
-          Investigation-support system. The AI assists. Evidence supports. Human officers decide. Priority scores are not probabilities of guilt.
+          {t("footer")}
         </footer>
       </div>
     </div>

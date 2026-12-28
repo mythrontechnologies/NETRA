@@ -30,7 +30,7 @@ export function Card({ title, right, children, className = "" }: { title?: React
 
 export function Kv({ rows }: { rows: [string, ReactNode][] }) {
   return (
-    <dl className="grid grid-cols-[10rem_1fr] gap-x-3 gap-y-1 text-sm">
+    <dl className="grid grid-cols-[minmax(6rem,10rem)_1fr] gap-x-3 gap-y-1 text-sm">
       {rows.map(([k, v]) => (<div key={k} className="contents"><dt className="text-slate-500">{k}</dt><dd className="break-words">{v ?? "—"}</dd></div>))}
     </dl>
   );
@@ -73,7 +73,7 @@ export function useLoad<T>(fn: () => Promise<T>, deps: unknown[] = []) {
 
 export const Spinner = ({ label = "Loading…" }: { label?: string }) => <div className="p-4 text-sm text-slate-500" role="status">{label}</div>;
 export const PageTitle = ({ children, right }: { children: ReactNode; right?: ReactNode }) => (
-  <div className="mb-3 flex items-center justify-between"><h1 className="text-lg font-semibold text-navy-900">{children}</h1>{right}</div>
+  <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h1 className="text-lg font-semibold text-navy-900">{children}</h1>{right}</div>
 );
 export const EvLink = ({ id }: { id?: number | null }) => id ? <a className="text-sky-700 underline" href={`/api/evidence/${id}/content`} target="_blank" rel="noreferrer">E{id}</a> : <span className="text-slate-400">—</span>;
 export const Syn = () => <Pill tone="purple" title="Fictional demonstration record">SYNTHETIC</Pill>;
