@@ -23,7 +23,7 @@ cd backend && source .venv/bin/activate
 NETRA_LLM_ENABLED=true NETRA_LLM_BASE_URL=http://127.0.0.1:11434/v1 pytest -q tests/test_extraction.py
 ```
 - Then run `llm.py` on 20 hand-written complaints (10 Tamil, 5 Tanglish, 5 English; synthetic, no real victim data) and record per-entity precision/recall and every hallucinated entity the span check rejected.
-- Output: `docs/ai-eval.md` (owner Dinakaran for docs/, so open the PR with him as reviewer) containing the table, the model, hardware, and failures. Do not state accuracy you did not measure.
+- Output: `docs/ai-eval.md` (owner Dinakaran for docs/, so open the PR with Dinakaran as reviewer) containing the table, the model, hardware, and failures. Do not state accuracy you did not measure.
 - Acceptance: eval set committed under `backend/tests/ai/data/`, reproducible command, results table with real numbers.
 
 ### T2-2 Golden-set regression test (P0)
@@ -68,7 +68,7 @@ def test_golden(case):
 Extraction accuracy (golden set), classification validation (`classify` unit tests with fixture analyses), risk tests (`test_risk.py`), LLM output validation (T2-4), payment tests (add cases for invalid UPI/crypto checksums if missing).
 
 ## Integration points
-- Shiv: any new `Indicator`/`LLMExtraction` column needs his migration. Do not edit `models.py`.
+- Shiv: any new `Indicator`/`LLMExtraction` column needs a migration from Shiv. Do not edit `models.py`.
 - Dinakaran: you consume `inspector` output only through its return values; never fetch URLs yourself.
 - Yuvaa: score/evidence payload fields shown in the UI come from `api/cases.py` (Shiv); tell both when a field name changes.
 
