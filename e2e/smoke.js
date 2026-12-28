@@ -15,7 +15,7 @@ const path = require("path");
   const login = async (u) => { await p.goto(BASE + "/"); await p.getByLabel("Officer ID").fill(u); await p.getByLabel("Password").fill(PW); await p.getByRole("button", { name: "Sign in" }).click(); await p.waitForSelector("nav, aside", {timeout: 15000}); };
   await login("admin");
   await p.goto(BASE + "/admin"); p.once("dialog", d => d.accept());
-  await p.getByRole("button", { name: /Reset and reseed/ }).click(); await p.waitForTimeout(8000);
+  await p.getByRole("button", { name: /Reset and reseed/ }).click(); await p.waitForResponse(r => r.url().endsWith("/api/admin/demo/seed"), { timeout: 300000 });
   await login("admin");
   await p.goto(BASE + "/admin"); await p.getByRole("button", { name: /Pre-inspect/ }).click(); await p.getByText(/Inspected \d+ lab sites/).waitFor({ timeout: 120000 });
   const routes = ["/", "/import", "/complaints", "/indicators", "/domains", "/blacklist", "/cases", "/payments", "/infrastructure", "/monitoring", "/alerts", "/evidence", "/review", "/notices", "/admin", "/cases/1", "/cases/1/forensics", "/cases/1/risk", "/cases/1/reports", "/complaints/1"];
