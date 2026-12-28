@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 
 export type Lang = "en" | "ta";
-const D: Record<string, { en: string; ta: string }> = {
+export const D: Record<string, { en: string; ta: string }> = {
   tagline: { en: "Evidence-led intelligence. Human-led decisions.", ta: "ஆதாரம் சார்ந்த நுண்ணறிவு. மனிதர்களின் முடிவுகள்." },
   dashboard: { en: "Dashboard", ta: "முகப்பு" }, import: { en: "Complaint import", ta: "புகார் இறக்குமதி" },
   complaints: { en: "Complaints", ta: "புகார்கள்" }, indicators: { en: "Indicators", ta: "குறிகாட்டிகள்" },
@@ -13,6 +13,9 @@ const D: Record<string, { en: string; ta: string }> = {
   admin: { en: "Administration", ta: "நிர்வாகம்" }, signout: { en: "Sign out", ta: "வெளியேறு" },
   priority: { en: "Investigation priority", ta: "விசாரணை முன்னுரிமை" }, evidenceFirst: { en: "Evidence", ta: "ஆதாரம்" },
   humanDecides: { en: "Human verification", ta: "மனித சரிபார்ப்பு" }, notAssessed: { en: "NOT ASSESSED", ta: "மதிப்பிடப்படவில்லை" },
+  menu: { en: "Menu", ta: "பட்டி" }, retry: { en: "Try again", ta: "மீண்டும் முயற்சிக்கவும்" },
+  crashed: { en: "This screen could not be displayed", ta: "இந்தத் திரையைக் காட்ட முடியவில்லை" },
+  footer: { en: "Investigation-support system. The AI assists. Evidence supports. Human officers decide. Priority scores are not probabilities of guilt.", ta: "விசாரணை உதவி அமைப்பு. AI உதவுகிறது. ஆதாரம் துணைநிற்கிறது. அதிகாரிகளே முடிவெடுக்கிறார்கள். முன்னுரிமை மதிப்பெண்கள் குற்றத்தின் நிகழ்தகவு அல்ல." },
 };
 type L = { lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string };
 const C = createContext<L>({ lang: "en", setLang: () => {}, t: (k) => k });
