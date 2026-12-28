@@ -1,5 +1,4 @@
 import time
-from collections import defaultdict
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
@@ -7,12 +6,13 @@ from sqlalchemy.orm import Session
 
 from ..config import get_settings
 from ..db import get_db
-from ..models import SessionToken, User
+from ..models import LoginAttempt, SessionToken, User
 from ..security import Auth, PERMISSIONS, _th, create_session, current_auth, verify_password
 from ..services.audit import audit
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
-_FAILS: dict[str, list[float]] = defaultdict(list)
+MAX_FAILS = 5
+FAIL_WINDOW_S = 600
 
 
 class Login(BaseModel):
@@ -23,12 +23,13 @@ class Login(BaseModel):
 @router.post("/login")
 def login(body: Login, response: Response, db: Session = Depends(get_db)):
     now = time.time()
-    _FAILS[body.username] = [t for t in _FAILS[body.username] if now - t < 600]
-    if len(_FAILS[body.username]) >= 5:
+    db.query(LoginAttempt).filter(LoginAttempt.failed_at <= now - FAIL_WINDOW_S).delete()
+    db.commit()
+    if db.query(LoginAttempt).filter_by(username=body.username).count() >= MAX_FAILS:
         raise HTTPException(429, "Too many failed attempts; try again in 10 minutes")
     u = db.query(User).filter_by(username=body.username).first()
     if not u or not u.is_active or not verify_password(body.password, u.password_hash):
-        _FAILS[body.username].append(now)
+        db.add(LoginAttempt(username=body.username, failed_at=now))
         audit(db, body.username[:60], "LOGIN_FAILED", commit=True)
         raise HTTPException(401, "Invalid credentials")
     token, csrf = create_session(db, u)
