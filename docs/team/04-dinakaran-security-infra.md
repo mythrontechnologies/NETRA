@@ -67,7 +67,7 @@ Extend `tests/test_security.py` (read the existing 44 first; add only missing ca
 - Close the WebSocket gap or document precisely why it is acceptable: attempt `new WebSocket("ws://127.0.0.1/")` from a lab page and show the result.
 
 ### T4-5 Monitoring and logging (P1)
-Structured request/audit logging (JSON lines to stdout) and a documented way to see scheduler health (`/api/health` should include the scheduler thread status if cheap). Do not log secrets, cookies or complaint text. Coordinate `main.py` edits with Shiv (he owns the file; propose via PR comment).
+Structured request/audit logging (JSON lines to stdout) and a documented way to see scheduler health (`/api/health` should include the scheduler thread status if cheap). Do not log secrets, cookies or complaint text. Coordinate `main.py` edits with Shiv (Shiv owns the file; propose the change via a PR comment).
 
 ### T4-6 Security documentation (P2)
 `docs/security.md`: threat model (SSRF, prompt injection, evidence tampering, auth abuse, malicious downloads), controls with the file that implements each, and what is not covered. Keep `docs/status.md` honest.
@@ -78,7 +78,7 @@ SSRF suite (T4-3), authentication security (existing + T1-2 lockout), input vali
 ## Integration points
 - Shiv: triggers/Postgres, `main.py` logging, `.env.example` for new variables.
 - Narendaren: inspection results consumed via return values only.
-- Yuvaa: CI runs her `npm test`/`npm run build`.
+- Yuvaa: CI runs Yuvaa's `npm test`/`npm run build`.
 
 ## Completion criteria
 CI green on `main`; compose stack verified (or the gap stated); SSRF suite expanded with real results; `docs/security.md` merged.
