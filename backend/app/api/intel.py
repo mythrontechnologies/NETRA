@@ -12,6 +12,7 @@ from ..security import require
 from ..ser import row, rows
 from ..services import intel, monitoring, reports
 from ..services.audit import audit
+from .pagination import paginate
 
 router = APIRouter(prefix="/api", tags=["intel"])
 
@@ -40,7 +41,8 @@ def dashboard(db: Session = Depends(get_db), _: User = Depends(require("read")))
 
 
 @router.get("/domains")
-def domains(q: str = "", status: str = "", blacklist: str = "", db: Session = Depends(get_db), _: User = Depends(require("read"))):
+def domains(response: Response, q: str = "", status: str = "", blacklist: str = "", limit: int | None = None, offset: int | None = None,
+            db: Session = Depends(get_db), _: User = Depends(require("read"))):
     qr = db.query(Domain)
     if q:
         qr = qr.filter(Domain.name.like(f"%{q}%"))
@@ -48,7 +50,7 @@ def domains(q: str = "", status: str = "", blacklist: str = "", db: Session = De
         qr = qr.filter_by(status=status)
     if blacklist:
         qr = qr.filter_by(blacklist_status=blacklist)
-    return {"states": DOMAIN_STATES, "blacklist_states": BLACKLIST_STATES, "items": rows(qr.order_by(Domain.id.desc()).limit(300))}
+    return {"states": DOMAIN_STATES, "blacklist_states": BLACKLIST_STATES, "items": rows(paginate(qr.order_by(Domain.id.desc()), response, limit=limit, offset=offset, size=300, max_size=300))}
 
 
 @router.get("/domains/{did}")

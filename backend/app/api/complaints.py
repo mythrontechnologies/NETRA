@@ -1,6 +1,6 @@
 import json
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
@@ -12,6 +12,7 @@ from ..ser import row, rows
 from ..services import importer, intel
 from ..services.audit import audit
 from ..services.extraction_service import run_extraction
+from .pagination import paginate
 
 router = APIRouter(prefix="/api", tags=["complaints"])
 
@@ -57,14 +58,14 @@ def imports(db: Session = Depends(get_db), _: User = Depends(require("read"))):
 
 
 @router.get("/complaints")
-def list_complaints(q: str = "", page: int = 1, size: int = 25, db: Session = Depends(get_db), _: User = Depends(require("read"))):
-    size = max(1, min(size, 100))
+def list_complaints(response: Response, q: str = "", page: int = 1, size: int = 25, limit: int | None = None, offset: int | None = None,
+                    db: Session = Depends(get_db), _: User = Depends(require("read"))):
     qry = db.query(Complaint)
     if q:
         like = f"%{q}%"
         qry = qry.filter(or_(Complaint.complaint_ref.like(like), Complaint.narrative.like(like), Complaint.category.like(like)))
     total = qry.count()
-    items = qry.order_by(Complaint.id.desc()).offset((max(page, 1) - 1) * size).limit(size).all()
+    items = paginate(qry.order_by(Complaint.id.desc()), response, limit=limit, offset=offset, page=page, size=size, max_size=100).all()
     counts = dict(db.query(Indicator.complaint_id, func.count()).filter(Indicator.complaint_id.in_([c.id for c in items] or [0])).group_by(Indicator.complaint_id).all())
     return {"total": total, "items": [{**row(c, exclude=("original_record", "narrative", "suspect_details")), "indicator_count": counts.get(c.id, 0),
                                        "narrative_preview": c.narrative[:160]} for c in items]}
@@ -110,7 +111,8 @@ def ai_status(_: User = Depends(require("read"))):
 
 
 @router.get("/indicators")
-def indicators(type: str = "", q: str = "", page: int = 1, size: int = 50, db: Session = Depends(get_db), _: User = Depends(require("read"))):
+def indicators(response: Response, type: str = "", q: str = "", page: int = 1, size: int = 50, limit: int | None = None,
+               offset: int | None = None, db: Session = Depends(get_db), _: User = Depends(require("read"))):
     qry = db.query(Indicator.type, Indicator.normalized_value, func.count(func.distinct(Indicator.complaint_id)).label("complaints"),
                    func.count().label("mentions"), func.max(Indicator.method).label("method"))
     if type:
@@ -119,7 +121,8 @@ def indicators(type: str = "", q: str = "", page: int = 1, size: int = 50, db: S
         qry = qry.filter(Indicator.normalized_value.like(f"%{q}%"))
     qry = qry.group_by(Indicator.type, Indicator.normalized_value)
     total = qry.count()
-    items = qry.order_by(func.count(func.distinct(Indicator.complaint_id)).desc()).offset((max(page, 1) - 1) * size).limit(min(size, 200)).all()
+    ordered = qry.order_by(func.count(func.distinct(Indicator.complaint_id)).desc(), Indicator.type, Indicator.normalized_value)
+    items = paginate(ordered, response, limit=limit, offset=offset, page=page, size=size, max_size=200).all()
     out = []
     for t, v, c, m, meth in items:
         bl = intel.indicator_blacklist(db, t if t in ("UPI", "DOMAIN") else "OTHER", v)

@@ -8,7 +8,8 @@ from pathlib import Path
 import pytest
 
 _tmp = tempfile.mkdtemp(prefix="netra-test-")
-os.environ["NETRA_DATABASE_URL"] = f"sqlite:///{_tmp}/test.db"
+# Opt-in PostgreSQL run. The tests DROP ALL TABLES, so point this at a throwaway database only.
+os.environ["NETRA_DATABASE_URL"] = os.environ.get("NETRA_TEST_DATABASE_URL") or f"sqlite:///{_tmp}/test.db"
 os.environ["NETRA_EVIDENCE_DIR"] = f"{_tmp}/evidence"
 os.environ["NETRA_LLM_ENABLED"] = "false"
 os.environ["NETRA_MONITORING_SCHEDULER_ENABLED"] = "false"
@@ -58,8 +59,6 @@ def db():
     triggers.drop(engine)
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
-    from app.api import auth as _auth
-    _auth._FAILS.clear()
     from app.seed import seed_base
     with SessionLocal() as s:
         seed_base(s, "test-pass-123")

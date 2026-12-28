@@ -17,3 +17,4 @@ pillow>=10
 zxing-cpp>=2.2
 playwright>=1.45
 psycopg2-binary>=2.9
+qrcode[pil]>=7.4
