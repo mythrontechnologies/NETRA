@@ -2,9 +2,11 @@
 const { chromium } = require("playwright");
 const BASE = process.env.NETRA_URL || "http://127.0.0.1:8000";
 const PW = process.env.NETRA_DEMO_PASSWORD || "netra-demo-2026";
-const exe = require("fs").readdirSync("/opt/pw-browsers").filter(d => d.startsWith("chromium-"))[0];
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
 (async () => {
-  const b = await chromium.launch({ executablePath: process.env.NETRA_CHROMIUM_PATH || `/opt/pw-browsers/${exe}/chrome-linux64/chrome`, args: ["--no-sandbox"] });
+  const b = await chromium.launch({ executablePath: process.env.NETRA_CHROMIUM_PATH || undefined, args: ["--no-sandbox"] });
   const p = await b.newPage({ viewport: { width: 1600, height: 1000 } });
   const errs = [];
   p.on("pageerror", e => errs.push("pageerror " + e.message));
@@ -19,7 +21,10 @@ const exe = require("fs").readdirSync("/opt/pw-browsers").filter(d => d.startsWi
   const routes = ["/", "/import", "/complaints", "/indicators", "/domains", "/blacklist", "/cases", "/payments", "/infrastructure", "/monitoring", "/alerts", "/evidence", "/review", "/notices", "/admin", "/cases/1", "/cases/1/forensics", "/cases/1/risk", "/cases/1/reports", "/complaints/1"];
   for (const r of routes) { await p.goto(BASE + r); await p.waitForLoadState("networkidle"); const t = (await p.locator("main").innerText().catch(() => "")).slice(0, 60).replace(/\n/g, " "); console.log(r, "->", t); }
   await p.goto(BASE + "/cases/1"); await p.waitForLoadState("networkidle");
-  await p.screenshot({ path: "/tmp/nd/workspace.png", fullPage: true });
+  const shots = path.join(os.tmpdir(), "netra-smoke");
+  fs.mkdirSync(shots, { recursive: true });
+  await p.screenshot({ path: path.join(shots, "workspace.png"), fullPage: true });
   console.log("ERRORS:", errs.length); errs.forEach(e => console.log(" ", e));
   await b.close();
+  if (errs.length) process.exitCode = 1;
 })();
