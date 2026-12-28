@@ -22,7 +22,7 @@ Verification basis: backend `pytest` 137 passed / 1 skipped; frontend `vitest` 4
 | Auth, RBAC, CSRF, lockout, audit | Implemented | test_security (44) |
 | UI: all screens, evidence-first workspace | Implemented | build + browser smoke; limited vitest coverage |
 | Tamil UI | Partial | nav/headings only |
-| Docker / Compose | Partial | files written, **never run** (no daemon); Postgres path untested |
+| Docker / Compose | Partial | files written, **never run** (no daemon); Docker on Postgres untested |
 | Institutional connectors (NCRP, bank, I4C, DoT) | Deferred | disabled; cannot be enabled without authorisation ref, and no implementation exists |
 | C12 phishing-kit / JS / APK deep analysis | Deferred | Stage 2 design only |
 | CT-log discovery, certificate replay, proactive discovery | Deferred | Stage 2 |
@@ -31,7 +31,7 @@ Verification basis: backend `pytest` 137 passed / 1 skipped; frontend `vitest` 4
 | Official-PDF requirement verification | Not possible | PDF not supplied |
 
 ## Known limitations
-Synthetic data only; single-node; login lockout state is in-memory; no Temporal; real LLM and Postgres unexercised; screenshots/QR only for lab-style pages tested; scoring weights are expert priors.
+Synthetic data only; single-node; login lockout is database-backed; no Temporal; real LLM unexercised; backend tests run on PostgreSQL 16 outside Docker; screenshots/QR only for lab-style pages tested; scoring weights are expert priors.
 
 ## Stage 2 roadmap
 Verify (a)–(p) against the official PDF; benchmark and calibrate with labelled data; C12 (sandboxed kit/APK/JS analysis behind a separate interface with no write access to cases); CT-feed discovery; OCR; Temporal or equivalent for durable scheduling; authorised institutional connectors with legal sign-off; Tamil UI completion and Tamil NER evaluation; Docker/Postgres hardening and load tests.

@@ -16,6 +16,7 @@ from ..services.audit import audit
 from ..services.investigate import investigate
 from ..services.ssrf import SSRFBlocked, validate_url
 from .deps import get_case
+from .pagination import paginate
 
 router = APIRouter(prefix="/api", tags=["cases"])
 
@@ -195,11 +196,12 @@ def reason_codes(_: User = Depends(require("read"))):
 
 # ------------------------------------------------------------- evidence
 @router.get("/evidence")
-def evidence_list(capture_id: int | None = None, page: int = 1, size: int = 100, db: Session = Depends(get_db), _: User = Depends(require("read"))):
+def evidence_list(response: Response, capture_id: int | None = None, page: int = 1, size: int = 100, limit: int | None = None,
+                  offset: int | None = None, db: Session = Depends(get_db), _: User = Depends(require("read"))):
     q = db.query(EvidenceArtefact)
     if capture_id:
         q = q.filter_by(capture_id=capture_id)
-    return rows(q.order_by(EvidenceArtefact.id.desc()).offset((max(page, 1) - 1) * size).limit(min(size, 500)))
+    return rows(paginate(q.order_by(EvidenceArtefact.id.desc()), response, limit=limit, offset=offset, page=page, size=size, max_size=500))
 
 
 @router.get("/evidence/{eid}/content")

@@ -49,6 +49,14 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+class LoginAttempt(Base):
+    """One failed login. Stored in the database so lockout survives restarts and is shared by workers."""
+    __tablename__ = "login_attempts"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(String(60), index=True)
+    failed_at: Mapped[float] = mapped_column(Float)  # Unix time, avoids SQLite/PostgreSQL timezone differences
+
+
 class SessionToken(Base):
     __tablename__ = "sessions"
     id: Mapped[int] = mapped_column(primary_key=True)
