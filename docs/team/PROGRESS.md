@@ -26,7 +26,7 @@ Statuses: NOT STARTED, IN PROGRESS, BLOCKED, IN REVIEW, COMPLETED. A task is COM
 Backend baseline re-run by lead on the restored tree: 136 passed, 1 skipped, 1 failed (missing `qrcode` dependency, task T1-1). Frontend and e2e not re-run. Backend + frontend together: author-reported only (Stage 1). Docker: never run. PostgreSQL: never run. Real LLM: never run. Nothing re-verified since the restore.
 
 ## Blockers and dependencies log
-1. `main` emptied by `1b3cceb` (Dinakaran, 2026-12-28 20:24 IST). Resolution: this PR restores Stage 1. Open question for Dinakaran in his pack.
+1. `main` emptied by `1b3cceb` (Dinakaran, 2026-12-28 20:24 IST). Resolution: this PR restores Stage 1. Open question for Dinakaran in the Dinakaran pack.
 2. Member branches point at the old "Initial commit"; each member merges `origin/main` after this PR lands.
 3. Official Police PDF (B(a)-B(p)) not supplied, so `docs/traceability.md` stays provisional.
 

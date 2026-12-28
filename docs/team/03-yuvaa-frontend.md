@@ -39,7 +39,7 @@ retry:  { en: "Try again", ta: "மீண்டும் முயற்சி�
 
 ### T3-3 Loading and error handling (P1)
 - Goal: every page that calls `api()` shows a loading state and a readable error from `ApiError.detail`, and 401 sends the user to login.
-- Add `frontend/src/components/ErrorBoundary.tsx` (class component wrapping routes in `App.tsx`) and a small `useApi` hook in `frontend/src/useApi.ts` that returns `{data, error, loading, reload}`. First read `App.tsx`, `auth.tsx` and two existing pages to match their patterns and state names; do not rewrite pages that already handle errors.
+- Shared helpers already exist in `frontend/src/components/ui.tsx`: `useLoad`, `ErrorBox`, `Spinner`. Do not add a second hook. First audit which of the 18 pages use them and which swallow errors (`grep -n catch frontend/src/pages/*.tsx`), then fix the gaps. Add one new file, `frontend/src/components/ErrorBoundary.tsx` (class component wrapping routes in `App.tsx`), and handle 401 centrally in `api.ts`/`auth.tsx` so an expired session returns to login. Read `App.tsx` and `auth.tsx` first; do not rewrite pages that already handle errors.
 - Tests: vitest with a mocked `fetch` returning 500 and 401.
 
 ### T3-4 Responsive layout (P1)
@@ -53,8 +53,8 @@ retry:  { en: "Try again", ta: "மீண்டும் முயற்சி�
 Component tests (vitest + Testing Library as already used), API integration tests with mocked `fetch`, Tamil tests (T3-2), responsive screenshots (T3-4), E2E smoke (T3-5).
 
 ## Integration points
-- Shiv: API contract snapshot `docs/team/openapi-snapshot.json` (his T1-1) and the `X-Total-Count` header (his T1-3). Ask him before assuming a field.
-- Narendaren: score/evidence field names appear in `Workspace.tsx` and `ComplaintDetail.tsx`; ask him which fields are stable.
+- Shiv: API contract snapshot `docs/team/openapi-snapshot.json` (Shiv's T1-1) and the `X-Total-Count` header (Shiv's T1-3). Ask Shiv before assuming a field.
+- Narendaren: score/evidence field names appear in `Workspace.tsx` and `ComplaintDetail.tsx`; ask Narendaren which fields are stable.
 - Dinakaran: CI will run `npm test && npm run build`; keep both green. Evidence is served as inert text with a sandbox CSP; never render evidence as HTML (no `dangerouslySetInnerHTML`).
 
 ## Completion criteria
