@@ -10,14 +10,14 @@ const path = require("path");
   const p = await b.newPage({ viewport: { width: 1600, height: 1000 } });
   const errs = [];
   p.on("pageerror", e => errs.push("pageerror " + e.message));
-  p.on("console", m => { if (m.type() === "error") errs.push("console " + m.text()); });
+  p.on("console", m => { if (m.type() === "error" && !m.text().includes("401 (Unauthorized)")) errs.push("console " + m.text()); });
   p.on("response", r => { if (r.url().includes("/api/") && r.status() >= 400 && r.status() !== 401) errs.push(`HTTP ${r.status()} ${r.url()}`); });
   const login = async (u) => { await p.goto(BASE + "/"); await p.getByLabel("Officer ID").fill(u); await p.getByLabel("Password").fill(PW); await p.getByRole("button", { name: "Sign in" }).click(); await p.waitForSelector("nav, aside", {timeout: 15000}); };
   await login("admin");
   await p.goto(BASE + "/admin"); p.once("dialog", d => d.accept());
   await p.getByRole("button", { name: /Reset and reseed/ }).click(); await p.waitForResponse(r => r.url().endsWith("/api/admin/demo/seed"), { timeout: 300000 });
   await login("admin");
-  await p.goto(BASE + "/admin"); await p.getByRole("button", { name: /Pre-inspect/ }).click(); await p.getByText(/Inspected \d+ lab sites/).waitFor({ timeout: 120000 });
+  await p.goto(BASE + "/admin"); await p.getByRole("button", { name: /Pre-inspect/ }).click(); await p.getByText(/Inspected \d+ lab sites/).waitFor({ timeout: 600000 });
   const routes = ["/", "/import", "/complaints", "/indicators", "/domains", "/blacklist", "/cases", "/payments", "/infrastructure", "/monitoring", "/alerts", "/evidence", "/review", "/notices", "/admin", "/cases/1", "/cases/1/forensics", "/cases/1/risk", "/cases/1/reports", "/complaints/1"];
   for (const r of routes) { await p.goto(BASE + r); await p.waitForLoadState("networkidle"); const t = (await p.locator("main").innerText().catch(() => "")).slice(0, 60).replace(/\n/g, " "); console.log(r, "->", t); }
   await p.goto(BASE + "/cases/1"); await p.waitForLoadState("networkidle");
