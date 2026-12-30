@@ -49,25 +49,25 @@ function Shell({ children }: { children: React.ReactNode }) {
         </Link>
         <nav className="py-2">
           {NAV.map(([to, key, label]) => (
-            <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => `block px-4 py-1.5 text-sm ${isActive ? "bg-navy-700 text-white" : "hover:bg-navy-800"}`}>
+            <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => `block px-4 py-1.5 text-sm ${isActive ? "bg-khaki font-semibold text-ink" : "hover:bg-navy-800"}`}>
               {lang === "en" ? label : t(key)}
             </NavLink>
           ))}
         </nav>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex flex-wrap items-center gap-3 border-b border-slate-200 bg-white px-4 py-2 text-sm">
+        <header className="flex flex-wrap items-center gap-3 border-b border-slate-200 bg-navy-900 px-4 py-2 text-sm text-white">
           <button className="btn-secondary md:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-controls="primary-nav">{t("menu")}</button>
           <AiModeBanner mode={ai.data?.mode} model={ai.data?.model} />
           {dash.data?.synthetic_only && <Pill tone="purple" title="All records in this database are fictional demonstration data">SYNTHETIC DATA ONLY</Pill>}
-          <span className="ml-auto text-slate-600">{user?.display_name} · <Pill tone="blue">{user?.role}</Pill></span>
+          <span className="ml-auto">{user?.display_name} · <Pill tone="blue">{user?.role}</Pill></span>
           <button className="btn-secondary" onClick={() => setLang(lang === "en" ? "ta" : "en")} aria-label="Switch language">{lang === "en" ? "தமிழ்" : "English"}</button>
           <button className="btn-secondary" onClick={logout}>{t("signout")}</button>
         </header>
         <main className="min-w-0 flex-1 p-3 md:p-4">
           <ErrorBoundary resetKey={pathname} title={t("crashed")} retry={t("retry")}>{children}</ErrorBoundary>
         </main>
-        <footer className="border-t border-slate-200 bg-white px-4 py-1.5 text-xs text-slate-500">
+        <footer className="border-t border-slate-200 bg-card px-4 py-1.5 text-xs text-slate-500">
           {t("footer")}
         </footer>
       </div>

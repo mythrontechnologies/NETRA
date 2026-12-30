@@ -2,19 +2,19 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ApiError } from "../api";
 
 const TONE: Record<string, string> = {
-  red: "bg-red-100 text-red-800 border-red-200", amber: "bg-amber-100 text-amber-900 border-amber-200",
-  green: "bg-emerald-100 text-emerald-800 border-emerald-200", blue: "bg-sky-100 text-sky-800 border-sky-200",
+  red: "bg-[#9B1C1C] text-white border-[#9B1C1C]", amber: "bg-[#7A4A00] text-white border-[#7A4A00]",
+  green: "bg-[#2F5E34] text-white border-[#2F5E34]", blue: "bg-sky-100 text-sky-800 border-sky-200",
   slate: "bg-slate-100 text-slate-700 border-slate-300", purple: "bg-violet-100 text-violet-800 border-violet-200",
 };
 export function Pill({ children, tone = "slate", title }: { children: ReactNode; tone?: keyof typeof TONE; title?: string }) {
   return <span title={title} className={`inline-block whitespace-nowrap rounded border px-1.5 py-0.5 text-xs font-medium ${TONE[tone]}`}>{children}</span>;
 }
 
-export const levelTone = (l?: string) => ({ Critical: "red", High: "amber", Medium: "blue", Low: "green" } as Record<string, string>)[l || ""] || "slate";
+export const levelTone = (l?: string) => ({ Critical: "red", High: "red", Medium: "amber", Low: "green" } as Record<string, string>)[l || ""] || "slate";
 export const domainTone = (s?: string) => ({ Blacklisted: "red", "Previously Reported": "amber", "Under Monitoring": "blue", "Previously Actioned": "purple", "Whitelisted or Benign": "green", New: "slate" } as Record<string, string>)[s || ""] || "slate";
 export const blTone = (s?: string) => ({ "Confirmed Blacklisted": "red", Reported: "amber", Suspected: "amber", "Not Found": "green", Unknown: "slate" } as Record<string, string>)[s || ""] || "slate";
 
-export const LevelPill = ({ level }: { level?: string }) => <Pill tone={levelTone(level) as any}>{level ?? "—"}</Pill>;
+export const LevelPill = ({ level }: { level?: string }) => <Pill tone={levelTone(level) as any}>{level && <span aria-hidden="true">{level === "Low" ? "● " : "▲ "}</span>}{level ?? "—"}</Pill>;
 export const DomainPill = ({ s }: { s?: string }) => <Pill tone={domainTone(s) as any} title="Domain intelligence status">{s ?? "—"}</Pill>;
 export const BlPill = ({ s }: { s?: string }) => <Pill tone={blTone(s) as any} title="Blacklist status (an intelligence indicator, not a verdict)">{s ?? "—"}</Pill>;
 export const NA = ({ v }: { v: unknown }) => (v === null || v === undefined || v === "NOT ASSESSED" ? <Pill tone="slate" title="Information unavailable; not treated as zero risk">NOT ASSESSED</Pill> : <>{String(v)}</>);

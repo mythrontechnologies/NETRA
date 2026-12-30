@@ -16,6 +16,16 @@ export const D: Record<string, { en: string; ta: string }> = {
   menu: { en: "Menu", ta: "பட்டி" }, retry: { en: "Try again", ta: "மீண்டும் முயற்சிக்கவும்" },
   crashed: { en: "This screen could not be displayed", ta: "இந்தத் திரையைக் காட்ட முடியவில்லை" },
   footer: { en: "Investigation-support system. The AI assists. Evidence supports. Human officers decide. Priority scores are not probabilities of guilt.", ta: "விசாரணை உதவி அமைப்பு. AI உதவுகிறது. ஆதாரம் துணைநிற்கிறது. அதிகாரிகளே முடிவெடுக்கிறார்கள். முன்னுரிமை மதிப்பெண்கள் குற்றத்தின் நிகழ்தகவு அல்ல." },
+  welcome: { en: "Welcome Back", ta: "மீண்டும் வருக" },
+  signInHelp: { en: "Sign in to access the NETRA portal.", ta: "NETRA தளத்தைப் பயன்படுத்த உள்நுழையவும்." },
+  officerId: { en: "Officer ID", ta: "அதிகாரி அடையாள எண்" },
+  password: { en: "Password", ta: "கடவுச்சொல்" },
+  login: { en: "Login", ta: "உள்நுழை" },
+  remember: { en: "Remember my Officer ID", ta: "எனது அடையாள எண்ணை நினைவில் கொள்" },
+  forgot: { en: "Forgot password or need an account? Contact your administrator.", ta: "கடவுச்சொல் மறந்துவிட்டதா அல்லது கணக்கு வேண்டுமா? நிர்வாகியைத் தொடர்பு கொள்ளவும்." },
+  police: { en: "Tamil Nadu Police", ta: "தமிழ்நாடு காவல்துறை" },
+  wing: { en: "Cyber Crime Wing", ta: "சைபர் குற்றப் பிரிவு" },
+  demo: { en: "Demonstration build. All data is fictional.", ta: "செயல்விளக்கப் பதிப்பு. அனைத்துத் தரவும் கற்பனையானவை." },
 };
 type L = { lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string };
 const C = createContext<L>({ lang: "en", setLang: () => {}, t: (k) => k });
