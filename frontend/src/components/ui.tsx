@@ -50,6 +50,18 @@ export function Table({ head, rows, empty = "No records." }: { head: string[]; r
   );
 }
 
+/** Prev/Next controls. Without a total, a full page means there may be more. */
+export function Pager({ page, size, count, total, onPage }: { page: number; size: number; count: number; total?: number; onPage: (p: number) => void }) {
+  const last = total === undefined ? count < size : page * size >= total;
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+      <button className="btn-secondary" disabled={page <= 1} onClick={() => onPage(page - 1)}>Prev</button>
+      <span>Page {page}{total === undefined ? "" : ` · ${total} total`}</span>
+      <button className="btn-secondary" disabled={last} onClick={() => onPage(page + 1)}>Next</button>
+    </div>
+  );
+}
+
 export function ErrorBox({ error }: { error: unknown }) {
   if (!error) return null;
   const m = error instanceof ApiError ? `${error.status}: ${error.message}` : String(error);

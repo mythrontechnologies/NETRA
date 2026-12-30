@@ -3,7 +3,7 @@ import { api } from "../api";
 import { Card, ErrorBox, LevelPill, NA, PageTitle, Pill, Table, useLoad } from "../components/ui";
 
 export default function ReviewQueue() {
-  const { data, error } = useLoad(() => api("/api/cases"), []);
+  const { data, error } = useLoad(() => api("/api/cases?size=200"), []);
   const open = (data ?? []).filter((c: any) => !["Scam", "Safe"].includes(c.status) || c.human_verification !== "Confirmed");
   return (
     <>

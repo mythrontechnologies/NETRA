@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../auth";
-import { Card, DomainPill, ErrorBox, LevelPill, NA, PageTitle, Pill, Syn, Table, useLoad } from "../components/ui";
+import { Card, DomainPill, ErrorBox, LevelPill, NA, PageTitle, Pager, Pill, Syn, Table, useLoad } from "../components/ui";
 
 export default function Cases() {
   const { can } = useAuth();
@@ -10,7 +10,8 @@ export default function Cases() {
   const [url, setUrl] = useState("marina-wealth-kyc.test");
   const [err, setErr] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
-  const { data, error } = useLoad(() => api("/api/cases"), [busy]);
+  const [page, setPage] = useState(1);
+  const { data, error } = useLoad(() => api(`/api/cases?page=${page}`), [busy, page]);
   const lab = useLoad(() => api("/api/lab/sites"), []);
   const go = async () => { setBusy(true); setErr(null); try { const r = await api("/api/investigations", { json: { url } }); nav(`/cases/${r.case_id}`); } catch (e) { setErr(e); } finally { setBusy(false); } };
   return (
@@ -28,6 +29,7 @@ export default function Cases() {
       <Card title="Cases" className="mt-3">
         <Table head={["Case", "Domain", "Access state", "Domain status", "Priority", "Level", "Status", "Verification", "Recommended", ""]}
           rows={(data ?? []).map((c: any) => [<Link className="text-sky-700 underline" to={`/cases/${c.case_id}`}>#{c.case_id}</Link>, c.domain, c.access_state, <DomainPill s={c.domain_status} />, <NA v={c.priority} />, <LevelPill level={c.level} />, c.status, c.human_verification, c.action_recommended, c.synthetic ? <Syn /> : ""])} />
+        <Pager page={page} size={50} count={data?.length ?? 0} onPage={setPage} />
       </Card>
     </>
   );
