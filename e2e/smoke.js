@@ -12,7 +12,7 @@ const path = require("path");
   p.on("pageerror", e => errs.push("pageerror " + e.message));
   p.on("console", m => { if (m.type() === "error" && !m.text().includes("401 (Unauthorized)")) errs.push("console " + m.text()); });
   p.on("response", r => { if (r.url().includes("/api/") && r.status() >= 400 && r.status() !== 401) errs.push(`HTTP ${r.status()} ${r.url()}`); });
-  const login = async (u) => { await p.goto(BASE + "/"); await p.getByLabel("Officer ID").fill(u); await p.getByLabel("Password").fill(PW); await p.getByRole("button", { name: "Sign in" }).click(); await p.waitForSelector("nav, aside", {timeout: 15000}); };
+  const login = async (u) => { await p.goto(BASE + "/"); await p.getByLabel("Officer ID").fill(u); await p.getByLabel("Password").fill(PW); await p.getByRole("button", { name: "Login" }).click(); await p.waitForSelector("nav, aside", {timeout: 15000}); };
   await login("admin");
   await p.goto(BASE + "/admin"); p.once("dialog", d => d.accept());
   await p.getByRole("button", { name: /Reset and reseed/ }).click(); await p.waitForResponse(r => r.url().endsWith("/api/admin/demo/seed"), { timeout: 300000 });
