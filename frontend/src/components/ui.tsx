@@ -3,8 +3,8 @@ import { ApiError } from "../api";
 
 const TONE: Record<string, string> = {
   red: "bg-[#9B1C1C] text-white border-[#9B1C1C]", amber: "bg-[#7A4A00] text-white border-[#7A4A00]",
-  green: "bg-[#2F5E34] text-white border-[#2F5E34]", blue: "bg-sky-100 text-sky-800 border-sky-200",
-  slate: "bg-slate-100 text-slate-700 border-slate-300", purple: "bg-violet-100 text-violet-800 border-violet-200",
+  green: "bg-[#2F5E34] text-white border-[#2F5E34]", blue: "bg-khaki text-ink border-khaki",
+  slate: "bg-slate-100 text-slate-700 border-slate-300", purple: "bg-lavender text-ink border-lavender",
 };
 export function Pill({ children, tone = "slate", title }: { children: ReactNode; tone?: keyof typeof TONE; title?: string }) {
   return <span title={title} className={`inline-block whitespace-nowrap rounded border px-1.5 py-0.5 text-xs font-medium ${TONE[tone]}`}>{children}</span>;

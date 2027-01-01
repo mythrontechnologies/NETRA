@@ -5,6 +5,7 @@ import { useAuth } from "./auth";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { AiModeBanner, Pill, Spinner, useLoad } from "./components/ui";
 import { useLang } from "./i18n";
+import { visibleNav } from "./nav";
 import Admin from "./pages/Admin";
 import Alerts from "./pages/Alerts";
 import Blacklist from "./pages/Blacklist";
@@ -24,16 +25,8 @@ import Payments from "./pages/Payments";
 import ReviewQueue from "./pages/ReviewQueue";
 import Workspace from "./pages/Workspace";
 
-const NAV: [string, string, string][] = [
-  ["/", "dashboard", "Dashboard"], ["/import", "import", "Complaint import"], ["/complaints", "complaints", "Complaints"],
-  ["/indicators", "indicators", "Indicators"], ["/domains", "domains", "Domains"], ["/blacklist", "blacklist", "Blacklist search"],
-  ["/cases", "cases", "Investigations"], ["/payments", "payments", "Payment intelligence"], ["/infrastructure", "infrastructure", "Infrastructure"],
-  ["/monitoring", "monitoring", "Monitoring"], ["/alerts", "alerts", "Alerts & changes"], ["/evidence", "evidence", "Evidence vault"],
-  ["/review", "review", "Verification queue"], ["/notices", "notices", "Notices"], ["/admin", "admin", "Administration"],
-];
-
 function Shell({ children }: { children: React.ReactNode }) {
-  const { user, logout } = useAuth();
+  const { user, logout, can } = useAuth();
   const { lang, setLang, t } = useLang();
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -48,10 +41,15 @@ function Shell({ children }: { children: React.ReactNode }) {
           <div className="text-[11px] leading-tight text-slate-300">{t("tagline")}</div>
         </Link>
         <nav className="py-2">
-          {NAV.map(([to, key, label]) => (
-            <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => `block px-4 py-1.5 text-sm ${isActive ? "bg-khaki font-semibold text-ink" : "hover:bg-navy-800"}`}>
-              {lang === "en" ? label : t(key)}
-            </NavLink>
+          {visibleNav(can).map((g) => (
+            <div key={g.key || "top"}>
+              {g.key && <div className="px-4 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-khaki">{t(g.key)}</div>}
+              {g.items.map(([to, key, label]) => (
+                <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => `block px-4 py-1.5 text-sm ${isActive ? "bg-khaki font-semibold text-ink" : "hover:bg-navy-800"}`}>
+                  {lang === "en" ? label : t(key)}
+                </NavLink>
+              ))}
+            </div>
           ))}
         </nav>
       </aside>
