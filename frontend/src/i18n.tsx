@@ -26,6 +26,16 @@ export const D: Record<string, { en: string; ta: string }> = {
   police: { en: "Tamil Nadu Police", ta: "தமிழ்நாடு காவல்துறை" },
   wing: { en: "Cyber Crime Wing", ta: "சைபர் குற்றப் பிரிவு" },
   demo: { en: "Demonstration build. All data is fictional.", ta: "செயல்விளக்கப் பதிப்பு. அனைத்துத் தரவும் கற்பனையானவை." },
+  gIntake: { en: "Intake", ta: "பதிவு" },
+  gInvestigate: { en: "Investigate", ta: "விசாரணை" },
+  gMonitor: { en: "Monitor", ta: "கண்காணிப்பு" },
+  gReview: { en: "Review", ta: "சரிபார்ப்பு" },
+  gAdmin: { en: "Admin", ta: "நிர்வாகம்" },
+  attention: { en: "Needs attention", ta: "கவனிக்க வேண்டியவை" },
+  records: { en: "Records", ta: "பதிவுகள்" },
+  recentAlerts: { en: "Recent monitoring alerts", ta: "சமீபத்திய கண்காணிப்பு எச்சரிக்கைகள்" },
+  importBtn: { en: "Import complaints", ta: "புகார்களை இறக்குமதி செய்" },
+  reviewBtn: { en: "Open review queue", ta: "சரிபார்ப்பு வரிசையைத் திற" },
 };
 type L = { lang: Lang; setLang: (l: Lang) => void; t: (k: string) => string };
 const C = createContext<L>({ lang: "en", setLang: () => {}, t: (k) => k });
